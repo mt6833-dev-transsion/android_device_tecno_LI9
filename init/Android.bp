@@ -115,13 +115,6 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
-    name: "init.stnfc.rc",
-    src: "init.stnfc.rc",
-    relative_install_path: "init/hw",
-    vendor: true,
-}
-
-prebuilt_etc {
     name: "init.recovery.usb.rc",
     src: "init.recovery.usb.rc",
     recovery: true,
@@ -133,18 +126,4 @@ prebuilt_etc {
     filename: "ueventd.rc",
     src: "ueventd.mt6833.rc",
     vendor: true,
-}
-
-prebuilt_firmware {
-    name: "ilitek_ts_fw_01.bin",
-    src: "firmware/ilitek_ts_fw_01.bin",
-    recovery: true,
-    sub_dir: "firmware",
-}
-
-prebuilt_firmware {
-    name: "focaltech_ts_fw_00.bin",
-    src: "firmware/ilitek_ts_fw_01.bin",
-    recovery: true,
-    sub_dir: "firmware",
 }

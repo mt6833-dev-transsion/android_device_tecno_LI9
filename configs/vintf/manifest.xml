@@ -1,36 +1,9 @@
-<manifest version="8.0" type="device" target-level="6">
-    <hal format="hidl">
-        <name>android.hardware.audio</name>
-        <transport>hwbinder</transport>
-        <fqname>@7.0::IDevicesFactory/default</fqname>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.audio.effect</name>
-        <transport>hwbinder</transport>
-        <fqname>@7.0::IEffectsFactory/default</fqname>
-    </hal>
-	<hal format="hidl">
-        <name>android.hardware.soundtrigger</name>
-        <transport>hwbinder</transport>
-        <fqname>@2.3::ISoundTriggerHw/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>android.hardware.bluetooth</name>
-        <fqname>IBluetoothHci/default</fqname>
-    </hal>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest version="8.0" type="device" target-level="202404">
     <hal format="aidl">
         <name>android.hardware.camera.provider</name>
         <version>3</version>
         <fqname>ICameraProvider/internal/0</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>android.hardware.gatekeeper</name>
-        <fqname>IGatekeeper/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>android.hardware.graphics.composer3</name>
-        <version>3</version>
-        <fqname>IComposer/default</fqname>
     </hal>
     <hal format="aidl">
         <name>android.hardware.radio.config</name>
@@ -148,11 +121,6 @@
         <fqname>IMtkRadioExVoice/slot2</fqname>
     </hal>
     <hal format="aidl">
-        <name>android.hardware.tetheroffload</name>
-        <version>1</version>
-        <fqname>IOffload/default</fqname>
-    </hal>
-    <hal format="aidl">
         <name>vendor.goodix.hardware.biometrics.fingerprint</name>
         <fqname>IGoodixFingerprintDaemon/default</fqname>
     </hal>
@@ -219,16 +187,6 @@
             <name>IDms</name>
             <instance>default</instance>
         </interface>
-    </hal>
-	<hal format="aidl">
-        <name>android.hardware.power</name>
-        <version>5</version>
-        <fqname>IPower/default</fqname>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.mediatek.hardware.mtkpower</name>
-        <version>2</version>
-        <fqname>IMtkPowerService/default</fqname>
     </hal>
 	<hal format="aidl">
         <name>vendor.transsion.hardware.tne.tneengine</name>
