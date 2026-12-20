@@ -12,6 +12,14 @@ allow xgsi_log logcat_exec:file rx_file_perms;
 allow xgsi_log xgsi_log_data_file:dir create_dir_perms;
 allow xgsi_log xgsi_log_data_file:file create_file_perms;
 
+# Fallback log locations used only when /data is unavailable. The scripts
+# write under an "xgsi" subdirectory, but these partitions are small and
+# critical, so the capture stays bounded by logcat rotation.
+allow xgsi_log metadata_file:dir create_dir_perms;
+allow xgsi_log metadata_file:file create_file_perms;
+allow xgsi_log cache_file:dir create_dir_perms;
+allow xgsi_log cache_file:file create_file_perms;
+
 # kernel log + /dev/kmsg status lines
 allow xgsi_log kernel:system syslog_read;
 allow xgsi_log kmsg_device:chr_file rw_file_perms;

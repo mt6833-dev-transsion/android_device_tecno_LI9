@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # XGSI da1adf94cf77
 # Continuous logcat capture for early boot debugging. Runs as xgsi_log (root);
-# only /data/xgsi is writable thanks to the xgsi_log SELinux policy.
+# /data/xgsi is primary; /metadata and /cache are fallbacks.
 
 dir=/data/xgsi
 
@@ -9,15 +9,37 @@ logmsg() {
     echo "XGSI: $*" > /dev/kmsg
 }
 
+# /data is the primary location. Give it a short head start, then accept
+# /metadata or /cache as fallbacks (e.g. when /data fails to mount).
+pick_dir() {
+    for base in "$@"; do
+        [ -d "$base" ] || continue
+        mkdir -p "$base/xgsi" 2>/dev/null || continue
+        if : > "$base/xgsi/.probe" 2>/dev/null; then
+            rm -f "$base/xgsi/.probe"
+            echo "$base/xgsi"
+            return 0
+        fi
+    done
+    return 1
+}
+
+dir=""
 i=0
-while [ ! -d "$dir" ] || [ ! -w "$dir" ]; do
-    if [ "$i" -ge 120 ]; then
-        echo "XGSI: bootlog waiting: $dir not ready after 120s" > /dev/kmsg
-        exit 1
+while [ "$i" -lt 120 ]; do
+    if [ "$i" -lt 15 ]; then
+        dir=$(pick_dir /data)
+    else
+        dir=$(pick_dir /data /metadata /cache)
     fi
+    [ -n "$dir" ] && break
     sleep 1
     i=$((i + 1))
 done
+if [ -z "$dir" ]; then
+    echo "XGSI: bootlog: no writable log directory" > /dev/kmsg
+    exit 1
+fi
 
 [ -f "$dir/boot.log" ] && mv -f "$dir/boot.log" "$dir/boot.prev.log" 2>/dev/null
 
