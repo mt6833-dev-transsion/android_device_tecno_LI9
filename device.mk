@@ -309,6 +309,10 @@ PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi)
 
 # Debugging
+# Keep preinstalled APEXes uncompressed so apexd can activate adbd during bootstrap
+PRODUCT_COMPRESSED_APEX := false
+# Mount the adbd APEX during early-init so adbd can run before /data and zygote
+PRODUCT_SYSTEM_PROPERTIES += ro.boot.apex.early_adbd=true
 ifeq ($(WITH_XGSI_LOGS),true)
     PRODUCT_COPY_FILES += \
         $(LOCAL_PATH)/logging/init.xgsi-bootlog.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.xgsi-bootlog.rc \

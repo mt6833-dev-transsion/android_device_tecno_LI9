@@ -36,3 +36,9 @@ wifi.tethering.interface=ap0
 # MTK vendor
 ro.vendor.mtk_omacp_support=1
 ro.vendor.mtk_telephony_add_on_policy=0
+# Maintainer & forced ADB debugging
+ro.lineage.maintainer=ArmicZeroGTRS
+ro.pixelos.maintainer=ArmicZeroGTRS
+persist.sys.usb.config=mtp,adb
+persist.service.adb.enable=1
+persist.service.debuggable=1

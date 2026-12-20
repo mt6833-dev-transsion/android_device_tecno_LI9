@@ -1,66 +1,27 @@
-# XGSI da1adf94cf77
 #!/system/bin/sh
+# XGSI da1adf94cf77
+# Periodic kernel/log/diagnostic snapshots until boot completes. Runs as
+# xgsi_log (root); only /data/xgsi is writable thanks to the xgsi_log policy.
 
-pick_dir() {
-    for base in "$@"; do
-        [ -d "$base" ] || continue
-        fstype=""
-        while read -r _src mnt type _rest; do
-            [ "$mnt" = "$base" ] && fstype="$type" && break
-        done < /proc/mounts
-        case "$fstype" in
-            "" | tmpfs | ramfs | rootfs) continue ;;
-        esac
-        mkdir -p "$base/xgsi" 2>/dev/null || continue
-        if : > "$base/xgsi/.probe" 2>/dev/null; then
-            rm -f "$base/xgsi/.probe"
-            echo "$base/xgsi"
-            return 0
-        fi
-    done
-    return 1
+dir=/data/xgsi
+
+logmsg() {
+    echo "XGSI: $*" > /dev/kmsg
 }
 
-kdir=""
-ldir=""
 i=0
-while [ $i -lt 120 ]; do
-    [ -n "$kdir" ] || kdir=$(pick_dir /persist /mnt/vendor/persist /metadata /cache /data)
-    [ -n "$ldir" ] || ldir=$(pick_dir /cache /metadata /data /persist)
-    [ -n "$kdir" ] && [ -n "$ldir" ] && break
+while [ ! -d "$dir" ] || [ ! -w "$dir" ]; do
+    if [ "$i" -ge 120 ]; then
+        logmsg "snapshots waiting: $dir not ready after 120s"
+        exit 1
+    fi
     sleep 1
     i=$((i + 1))
 done
 
-if [ -z "$kdir" ]; then
-    echo "XGSI: nowhere persistent for the kernel log" > /dev/kmsg
-    exit 1
-fi
-
-[ -f "$kdir/dmesg.log" ] && mv -f "$kdir/dmesg.log" "$kdir/dmesg.prev.log" 2>/dev/null
-[ -n "$ldir" ] && [ -f "$ldir/logcat.log" ] && mv -f "$ldir/logcat.log" "$ldir/logcat.prev.log" 2>/dev/null
-[ -n "$ldir" ] && [ -f "$ldir/crash.log" ] && mv -f "$ldir/crash.log" "$ldir/crash.prev.log" 2>/dev/null
-echo "XGSI: kernel log -> $kdir/dmesg.log, logcat -> ${ldir:-none}/logcat.log" > /dev/kmsg
-
-pstore_dir="${ldir:-$kdir}"
-grab_pstore() {
-    [ -d /sys/fs/pstore ] || return 1
-    got=0
-    for f in /sys/fs/pstore/*; do
-        [ -f "$f" ] || continue
-        name=$(basename "$f")
-        cat "$f" > "$pstore_dir/pstore-$name.log" 2>/dev/null && got=1
-    done
-    [ -f /proc/last_kmsg ] && cat /proc/last_kmsg > "$pstore_dir/last_kmsg.log" 2>/dev/null && got=1
-    [ "$got" = 1 ] || return 1
-    echo "XGSI: previous boot's console -> $pstore_dir/pstore-*.log" > /dev/kmsg
-    return 0
-}
-for f in "$pstore_dir"/pstore-*.log "$pstore_dir/last_kmsg.log"; do
-    [ -f "$f" ] && mv -f "$f" "${f%.log}.prev.log" 2>/dev/null
+for f in dmesg logcat crash summary diagnostics; do
+    [ -f "$dir/$f.log" ] && mv -f "$dir/$f.log" "$dir/$f.prev.log" 2>/dev/null
 done
-pstore_done=0
-grab_pstore && pstore_done=1
 
 if command -v timeout >/dev/null 2>&1; then
     LIMIT="timeout 5"
@@ -68,32 +29,103 @@ else
     LIMIT=""
 fi
 
+prop() {
+    echo "$1=$(getprop "$1")"
+}
+
+write_summary() {
+    {
+        echo "===== XGSI boot summary ====="
+        echo "time: $(date)"
+        for p in \
+            ro.build.fingerprint ro.build.display.id ro.build.id \
+            ro.build.version.release ro.build.version.sdk \
+            ro.build.version.security_patch ro.build.date \
+            ro.build.type ro.build.tags \
+            ro.product.brand ro.product.device ro.product.manufacturer \
+            ro.product.model ro.product.name \
+            ro.hardware ro.bootloader ro.bootmode ro.baseband \
+            ro.boot.hardware ro.boot.bootloader \
+            ro.boot.verifiedbootstate \
+            ro.adb.secure ro.debuggable ro.secure \
+            sys.boot.reason \
+            persist.sys.usb.config; do
+            prop "$p"
+        done
+        echo "--- /proc/version ---"
+        cat /proc/version 2>/dev/null
+        echo "--- /proc/cmdline ---"
+        cat /proc/cmdline 2>/dev/null
+        echo "--- /proc/bootconfig ---"
+        cat /proc/bootconfig 2>/dev/null
+    } > "$dir/summary.log" 2>/dev/null
+}
+
+write_diagnostics() {
+    {
+        echo "===== XGSI live diagnostics ====="
+        echo "time: $(date)"
+        echo "--- /proc/uptime ---"
+        cat /proc/uptime 2>/dev/null
+        echo "--- /proc/loadavg ---"
+        cat /proc/loadavg 2>/dev/null
+        echo "--- /proc/meminfo ---"
+        cat /proc/meminfo 2>/dev/null
+        echo "--- /proc/mounts ---"
+        cat /proc/mounts 2>/dev/null
+        echo "--- properties ---"
+        for p in \
+            sys.boot_completed sys.boot.reason \
+            init.svc.adbd init.svc.zygote init.svc.surfaceflinger \
+            init.svc.bootanim init.svc.servicemanager \
+            sys.usb.config sys.usb.configfs sys.usb.controller \
+            sys.usb.state sys.usb.ffs.ready sys.usb.ffs.mtp.ready \
+            sys.usb.ffs.aio_compat; do
+            prop "$p"
+        done
+    } > "$dir/diagnostics.new" 2>/dev/null && mv -f "$dir/diagnostics.new" "$dir/diagnostics.log"
+}
+
+write_summary
+logmsg "snapshots -> $dir (dmesg/logcat/crash/summary/diagnostics)"
+
 complained=0
 i=0
-while [ $i -lt 900 ]; do
-    if [ "$pstore_done" = 0 ]; then
-        grab_pstore && pstore_done=1
-    fi
-    if ! $LIMIT dmesg > "$kdir/dmesg.new" 2>/dev/null; then
-        [ $complained -eq 0 ] && echo "XGSI: cannot write $kdir - out of space?" > /dev/kmsg
+while [ "$i" -lt 900 ]; do
+    if ! $LIMIT dmesg > "$dir/dmesg.new" 2>/dev/null; then
+        [ "$complained" -eq 0 ] && logmsg "cannot write $dir - out of space?"
         complained=1
     else
-        mv -f "$kdir/dmesg.new" "$kdir/dmesg.log"
+        mv -f "$dir/dmesg.new" "$dir/dmesg.log"
     fi
-    if [ -n "$ldir" ]; then
-        $LIMIT logcat -d -b crash -v threadtime > "$ldir/crash.new" 2>/dev/null \
-            && mv -f "$ldir/crash.new" "$ldir/crash.log"
+
+    if $LIMIT logcat -d -b crash -v threadtime > "$dir/crash.new" 2>/dev/null; then
+        mv -f "$dir/crash.new" "$dir/crash.log"
     fi
-    if [ -n "$ldir" ]; then
-        if ! $LIMIT logcat -d -b all -v threadtime -t 200000 > "$ldir/logcat.new" 2>/dev/null; then
-            [ $complained -eq 0 ] && echo "XGSI: cannot write $ldir - out of space?" > /dev/kmsg
-            complained=1
-        else
-            mv -f "$ldir/logcat.new" "$ldir/logcat.log"
+
+    # Full logcat snapshot is heavier; refresh every ~5 iterations.
+    if [ $((i % 5)) -eq 0 ]; then
+        if $LIMIT logcat -d -b all -v threadtime -t 200000 > "$dir/logcat.new" 2>/dev/null; then
+            mv -f "$dir/logcat.new" "$dir/logcat.log"
         fi
+        write_diagnostics
     fi
+
     sync
-    [ "$(getprop sys.boot_completed)" = "1" ] && break
+    if [ "$(getprop sys.boot_completed)" = "1" ]; then
+        # One last synchronized snapshot after boot completed.
+        $LIMIT dmesg > "$dir/dmesg.new" 2>/dev/null && mv -f "$dir/dmesg.new" "$dir/dmesg.log"
+        $LIMIT logcat -d -b crash -v threadtime > "$dir/crash.new" 2>/dev/null && mv -f "$dir/crash.new" "$dir/crash.log"
+        $LIMIT logcat -d -b all -v threadtime -t 200000 > "$dir/logcat.new" 2>/dev/null && mv -f "$dir/logcat.new" "$dir/logcat.log"
+        write_diagnostics
+        sync
+        logmsg "boot completed; final snapshot saved in $dir"
+        break
+    fi
     sleep 2
     i=$((i + 1))
 done
+
+if [ "$i" -ge 900 ]; then
+    logmsg "snapshot loop limit reached without boot_completed"
+fi

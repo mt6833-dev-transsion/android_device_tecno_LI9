@@ -44,7 +44,7 @@ on post-fs
     mkdir /dev/usb-ffs/ptp 0770 mtp mtp
     mount functionfs mtp /dev/usb-ffs/mtp rmode=0770,fmode=0660,uid=1024,gid=1024,no_disconnect=1
     mount functionfs ptp /dev/usb-ffs/ptp rmode=0770,fmode=0660,uid=1024,gid=1024,no_disconnect=1
-on boot
+    # Configure configfs/FunctionFS early so ADB can start before /data and UI
     setprop sys.usb.configfs 1
     setprop sys.usb.ffs.aio_compat 0
     setprop sys.usb.controller "musb-hdrc"
@@ -53,6 +53,10 @@ on boot
     setprop vendor.usb.acm_port0 ""
     setprop vendor.usb.acm_port1 ""
     setprop vendor.usb.acm_enable 0
+    # Bring up ADB-only gadget as early as possible
+    setprop sys.usb.config adb
+
+on boot
     write /sys/class/android_usb/android0/f_mtp/cpu_mask 0xF0
 
     chown radio system /sys/class/usb_rawbulk/data/enable
@@ -932,3 +936,7 @@ on property:vendor.usb.testmode=3
 on property:vendor.usb.testmode=4
 	write /proc/mtk_usb/testmode "test packet"
 ### PLATFORM VARIANT, cat $rc_file | grep write | sort | grep -vE "android0|usb20_phy" | awk '{print $2}' | uniq ###
+
+# Keep ADB in the default USB configuration once persistent properties load
+on property:ro.persistent_properties.ready=true
+    setprop persist.sys.usb.config mtp,adb

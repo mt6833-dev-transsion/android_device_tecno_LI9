@@ -15,15 +15,13 @@ service xgsi_bootlog /system/bin/sh /system/etc/xgsi/xgsi-bootlog.sh
     oneshot
     disabled
 
-on post-fs
-    start xgsi_dmesg
-
-on late-fs
-    start xgsi_dmesg
-    start xgsi_bootlog
-
 on post-fs-data
     mkdir /data/xgsi 0770 root root
     restorecon_recursive /data/xgsi
+    start xgsi_dmesg
+    start xgsi_bootlog
+
+# Retry if a oneshot service exited before /data/xgsi was ready
+on boot
     start xgsi_dmesg
     start xgsi_bootlog
