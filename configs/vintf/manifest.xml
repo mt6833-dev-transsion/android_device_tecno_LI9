@@ -179,16 +179,11 @@
         <name>vendor.trustonic.tui</name>
         <fqname>ITui/default</fqname>
     </hal>
-	<hal format="hidl">
-        <name>vendor.dolby.hardware.dms</name>
-        <transport>hwbinder</transport>
-        <version>2.0</version>
-        <interface>
-            <name>IDms</name>
-            <instance>default</instance>
-        </interface>
+    <hal format="aidl">
+        <name>vendor.mediatek.hardware.nwk_opt_new</name>
+        <fqname>INwkOptNew/default</fqname>
     </hal>
-	<hal format="aidl">
+    <hal format="aidl">
         <name>vendor.transsion.hardware.tne.tneengine</name>
         <fqname>ITne/default</fqname>
     </hal>

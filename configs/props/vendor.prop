@@ -13,6 +13,7 @@ bluetooth.hardware.power.operating_voltage_mv=3300
 bluetooth.profile.a2dp.source.enabled=true
 ro.bluetooth.a2dp_offload.supported=false
 persist.bluetooth.a2dp_offload.disabled=true
+bluetooth.profile.asha.central.enabled=true
 bluetooth.profile.avrcp.target.enabled=true
 bluetooth.profile.bap.broadcast.assist.enabled=true
 bluetooth.profile.bap.unicast.client.enabled=true
@@ -142,6 +143,12 @@ ro.vendor.pq.mtk_disp_game_pq_support=0
 ro.vendor.pq.mtk_backlight_smooth_support=0
 ro.vendor.pq.mtk_ultra_dimming_support=0
 ro.vendor.pq.mtk_blulight_def_support=1
+ro.vendor.pq.tran_disp_ccm_cali_support=1
+ro.vendor.pq.tran_disp_lcm_code_support=1
+ro.vendor.pq.tran_disp_lcm_code_length=30
+ro.vendor.pq.tran_disp_lcm_code_check_mask=32
+ro.vendor.pq.tran_disp_ccm_preheat_support=0
+ro.vendor.pq.tran_lcd_hbm_support=0
 ro.vendor.pq.mtk_smart_bluelight_def_support=0
 ro.vendor.pq.mtk_smart_true_tone_support=0
 persist.vendor.sys.pq.mtk_disp_clarity_support=0
@@ -284,7 +291,23 @@ ro.vendor.sys.current_rsc_path=/system/etc/rsc/GL
 ro.vendor.vnd.current_rsc_path=/vendor/etc/rsc/GL
 telephony.active_modems.max_count=2
 
+# Audio (Transsion)
+ro.vendor.tran.hifiaudio_support=1
+ro.vendor.tran_audio_esportspro.support=1
+
+# Display Refresh Rate
+debug.mediatek.high_frame_rate_multiple_display_mode=1
+
+# Fingerprint (Goodix GW9578 UDFPS optical)
+persist.vendor.fingerprint.type=udfps_optical
+persist.vendor.fingerprint.detect_interaction=true
+persist.vendor.fingerprint.sensor_location=540|2180|100
+ro.vendor.transsion.hbm_mode_hal.support=1
+vendor.tran.fp.center.Y.offset=540
+vendor.tran.fp.center.X.offset=2310
+
 # Sensors
+ro.vendor.init.sensor.rc=init.sensor_2_0.rc
 ro.vendor.mtk.sensor.support=yes
 
 # Thermal
@@ -297,12 +320,15 @@ ro.vendor.mtk_f2fs_enable=1
 ro.vendor.mtk_config_max_dram_size=0x800000000
 
 # Surface Flinger
+debug.hwui.initialize_gl_always=1
 debug.sf.auto_latch_unsignaled=0
+debug.sf.disable_backpressure=1
 debug.sf.disable_client_composition_cache=1
 debug.sf.enable_adpf_cpu_hint=true
-debug.sf.enable_gl_backpressure=1
+debug.sf.enable_gl_backpressure=0
 debug.sf.enable_hwc_vds=0
 debug.sf.frame_rate_multiple_threshold=90
+debug.sf.latch_unsignaled=1
 debug.sf.treat_170m_as_sRGB=1
 ro.surface_flinger.enable_frame_rate_override=false
 ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
@@ -325,9 +351,6 @@ ro.surface_flinger.vsync_sf_event_phase_offset_ns=-10933333
 # Trusted Execution Environment (TEE)
 ro.vendor.mtk_svp_on_mtee_support=1
 ro.vendor.mtk_tee_gp_support=1
-
-# Verity
-ro.apk_verity.mode=2
 
 # WFD
 ro.vendor.mtk_wfd_support=1

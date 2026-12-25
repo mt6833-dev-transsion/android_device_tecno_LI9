@@ -28,10 +28,12 @@ allow hal_sensors_default gpu_device:dir create_dir_perms;
 
 allow hal_sensors_default {
     gsi_metadata_file
+    gsi_public_metadata_file
     mnt_vendor_file
     metadata_file
     sysfs_dt_firmware_android
 }:dir search;
+allow hal_sensors_default gsi_public_metadata_file:file r_file_perms;
 
 allow hal_sensors_default {
     sysfs_sensor

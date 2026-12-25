@@ -11,10 +11,12 @@
 /data/vendor/multicam(/.*)?                                                             u:object_r:transsion_camera_data_file:s0
 /sys/devices/platform/(odm/odm:tran_battery|tran_battery)/tran_cam                              u:object_r:sysfs_tran_cam_file:s0
 /(system\/vendor|vendor)/bin/hw/vendor\.transsion\.hardware\.trancam\.trancamserver@1\.0-service     u:object_r:trancamserver_exec:s0
+/(vendor|system/vendor)/bin/hw/trancamserver                                                        u:object_r:trancamserver_exec:s0
 
 # Fingerprint - devices
 /dev/fpsensor                                                              u:object_r:fingerprint_device:s0
 /dev/focaltech_fp                                                       u:object_r:fingerprint_device:s0
+/dev/goodix_fp                                                          u:object_r:fingerprint_device:s0
 
 # Fingerprint - data
 /data/vendor/focaltech(/.*)?                                            u:object_r:fingerprint_vendor_data_file:s0
@@ -22,8 +24,19 @@
 
 # Fingerprint
 /(system\/vendor|vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.1-service   u:object_r:hal_fingerprint_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint-service         u:object_r:hal_fingerprint_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.focaltech\.hardware\.biometrics\.fingerprint@1\.0-service    u:object_r:hal_fingerprint_default_exec:s0
 /vendor/bin/hw/lh8n\.android\.hardware\.biometrics\.fingerprint@2\.1-service   u:object_r:hal_fingerprint_default_exec:s0
+
+# Bluetooth
+/(vendor|system/vendor)/bin/hw/android\.hardware\.bluetooth-service-mediatek              u:object_r:mtk_hal_bluetooth_exec:s0
+
+# Face
+/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.face-service                u:object_r:hal_face_default_exec:s0
+
+# NFC
+/dev/pn553                                                                                u:object_r:nfc_device:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.nfc-service\.nxp_v                      u:object_r:hal_nfc_default_exec:s0
 
 # Health
 /(vendor|system\/vendor)/bin/hw/android\.hardware\.health@2\.1-service         u:object_r:hal_health_default_exec:s0

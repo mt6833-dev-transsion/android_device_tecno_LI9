@@ -27,6 +27,8 @@ vendor.fp.transsion.lcmname                    u:object_r:vendor_fingerprint_pro
 persist.vendor.fp.sensorUid                    u:object_r:vendor_fingerprint_prop:s0
 vendor.fp.goodix.Y.offset                      u:object_r:vendor_fingerprint_prop:s0
 vendor.fp.goodix.X.offset                      u:object_r:vendor_fingerprint_prop:s0
+vendor.fingerprint.init.error                  u:object_r:vendor_fingerprint_prop:s0
+gf.debug.                                      u:object_r:vendor_fingerprint_prop:s0
 
 # Dynamic sensor
 

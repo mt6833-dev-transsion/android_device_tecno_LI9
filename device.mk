@@ -55,8 +55,7 @@ PRODUCT_PACKAGES += \
     libspeexresampler.vendor
 
 PRODUCT_PACKAGES += \
-    Audioservice.tran \
-    MtkInCallService 
+    MtkInCallService
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/audio/,$(TARGET_COPY_OUT_VENDOR)/etc)
